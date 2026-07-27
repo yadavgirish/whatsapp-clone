@@ -7,6 +7,7 @@ import {
   verifyOtpOfPhoneNumber,
 } from "../services/twilio.js";
 import sendOtpToEmail from "../services/nodemailer.js";
+import { uploadFileToCloudinary } from "../config/cloudinary.js";
 
 // Send Otp
 const sendOtp = async (req, res) => {
@@ -48,6 +49,7 @@ const sendOtp = async (req, res) => {
   }
 };
 
+// Verify Otp
 const verifyOtp = async (req, res) => {
   const { email, phoneNumber, countryCode, otp } = req.body;
   if (!otp) {
@@ -108,4 +110,46 @@ const verifyOtp = async (req, res) => {
   }
 };
 
-export { sendOtp, verifyOtp };
+// Update profile
+const updateProfile = async (req, res) => {
+  const { userName, about, agreed, profilePicture } = req.body;
+  const file = req.file;
+  const userId = req.user.userId;
+  let user;
+
+  try {
+    user = await User.findById(userId);
+    if (!user) {
+      return response(res, 404, "User not found");
+    }
+
+    if (file) {
+      const cloudinaryResponse = await uploadFileToCloudinary(file);
+      if (!cloudinaryResponse.secure_url) {
+        return response(res, 400, "Failed to upload file");
+      }
+      user.profilePicture = cloudinaryResponse.secure_url;
+    } else if (profilePicture !== undefined) {
+      user.profilePicture = profilePicture;
+    }
+
+    if (userName !== undefined) {
+      user.userName = userName;
+    }
+
+    if (about !== undefined) {
+      user.about = about;
+    }
+
+    if (agreed !== undefined) {
+      user.agreed = agreed;
+    }
+
+    return response(res, 200, "Profile updated successfully", { user });
+  } catch (error) {
+    console.log(error);
+    response(res, 500, "Internal server error");
+  }
+};
+
+export { sendOtp, verifyOtp, updateProfile };
