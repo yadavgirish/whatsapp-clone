@@ -2,6 +2,7 @@ import 'dotenv/config'
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import connectDB from './config/mongoDB.js'
+import authRouter from './routes/authRoute.js'
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -15,9 +16,7 @@ app.use(express.urlencoded({extended: true}))
 app.use(cookieParser())
 
 // Routes
-app.get("/", (req, res) => {
-    res.send("Working")
-})
+app.use('/api/auth', authRouter)
 
 // Server
 app.listen(PORT, () => {
