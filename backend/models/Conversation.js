@@ -8,7 +8,7 @@ const conversationSchema = new mongoose.Schema(
         ref: "User",
       },
     ],
-    lastSeen: {
+    lastMessage: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Message",
     },

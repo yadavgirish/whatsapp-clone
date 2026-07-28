@@ -39,7 +39,7 @@ const checkAuthenticated = async (req, res) => {
 const logout = (req, res) => {
   try {
     res.clearCookie("auth_token");
-    return response(res, "User logout successfully");
+    return response(res, 200, "User logout successfully");
   } catch (error) {
     console.log(error);
     response(res, 500, "Internal server error");

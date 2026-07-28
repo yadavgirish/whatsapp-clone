@@ -145,6 +145,8 @@ const updateProfile = async (req, res) => {
       user.agreed = agreed;
     }
 
+    await user.save()
+
     return response(res, 200, "Profile updated successfully", { user });
   } catch (error) {
     console.log(error);
