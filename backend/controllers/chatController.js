@@ -9,12 +9,12 @@ const sendMessage = async (req, res) => {
   try {
     const { receiverId, content, messageStatus } = req.body;
     const file = req.file;
-    const userId = req.user.userId;
+    const userId = req.user.userId; 
 
-    console.log(receiverId)
-    console.log(userId)
+    if(!receiverId || !mongoose.Types.ObjectId.isValid(receiverId)) {
+      return response(res, 400, "Invalid receiverId")
+    }
 
- 
 
     if (userId.toString() === receiverId.toString()) {
       return response(res, 400, "You cannot message yourself");

@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import multer from "multer";
+import fs from 'fs'
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_NAME,
@@ -20,6 +21,11 @@ const uploadFileToCloudinary = async (file) => {
 
     return new Promise((resolve, reject) => {
       uploader(file.path, options, (error, result) => {
+        fs.unlink(file.path, (unlinkError) => {
+          if(unlinkError) {
+            console.log(unlinkError)
+          }
+        })
         if (error) {
           return reject(error);
         }
