@@ -9,12 +9,11 @@ const sendMessage = async (req, res) => {
   try {
     const { receiverId, content, messageStatus } = req.body;
     const file = req.file;
-    const userId = req.user.userId; 
+    const userId = req.user.userId;
 
-    if(!receiverId || !mongoose.Types.ObjectId.isValid(receiverId)) {
-      return response(res, 400, "Invalid receiverId")
+    if (!receiverId || !mongoose.Types.ObjectId.isValid(receiverId)) {
+      return response(res, 400, "Invalid receiverId");
     }
-
 
     if (userId.toString() === receiverId.toString()) {
       return response(res, 400, "You cannot message yourself");
@@ -86,6 +85,16 @@ const sendMessage = async (req, res) => {
       path: "sender receiver",
       select: "userName profilePicture",
     });
+
+    // Emit socket
+    if (req.io && req.socketUserMap) {
+      const receiverId = req.socketUserMap.get(receiverId);
+      if (receiverId) {
+        req.io.to(receiverId).emit("receive_message", populatedMessage);
+        message.messageStatus = "delivered";
+        await message.save();
+      }
+    }
 
     return response(res, 200, "Message sent successfully", populatedMessage);
   } catch (error) {
@@ -198,6 +207,20 @@ const markAsRead = async (req, res) => {
       },
     );
 
+    // Emit socket
+    if (req.io && req.socketUserMap) {
+      for (const message of messages) {
+        const senderSocketId = req.socketUserMap.get(message.sender.toString());
+        if (senderSocketId) {
+          const updatedMessage = {
+            _id: message._id,
+            messageStatus: "read",
+          };
+          req.io.to(senderSocketId).emit("message_read", updatedMessage);
+        }
+      }
+    }
+
     return response(res, 200, "Marked as read");
   } catch (error) {
     console.log(error);
@@ -221,6 +244,14 @@ const deleteMessage = async (req, res) => {
     }
 
     await message.deleteOne();
+
+    // Emit socket event
+    if (req.io && req.socketUserMap) {
+      const receiverId = req.socketUserMap.get(message.receiver.toString());
+      if (receiverId) {
+        req.io.to(receiverId).emit("message_deleted", messageId);
+      }
+    }
 
     return response(res, 200, "Message deleted successfully");
   } catch (error) {

@@ -41,8 +41,9 @@ const userSchema = new mongoose.Schema(
     lastSeen: {
       type: Date,
     },
-    isOneline: {
+    isOnline: {
       type: Boolean,
+      default: false
     },
     isVerified: {
       type: Boolean,
